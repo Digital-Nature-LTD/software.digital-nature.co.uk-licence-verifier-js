@@ -75,6 +75,19 @@ describe('verify', () => {
     assert.deepEqual((await older.verify('ABC-123')).trials, [])
   })
 
+  it('maps how many of each per-unit add-on, keeps only whole numbers of 1 or more, and is {} from an OLDER server', async () => {
+    const base = { valid: true, licence_key: 'ABC-123', product_slug: 'club-platform', status: 'active', expires_at: null, package: 'club-platform', addons: ['facilities', 'reports'] }
+    const withThem = makeClient(200, { ...base, addon_quantities: { facilities: 3, bad: 0, half: 1.5 } })
+    assert.deepEqual((await withThem.verify('ABC-123')).addonQuantities, { facilities: 3 })
+    assert.deepEqual((await makeClient(200, base).verify('ABC-123')).addonQuantities, {})
+
+    const info = makeClient(200, {
+      licence_key: 'ABC-123', product_slug: 'club-platform', status: 'active', expires_at: null,
+      activation_limit: 5, activations_used: 1, domains: [], addons: ['facilities'], addon_quantities: { facilities: 2 },
+    })
+    assert.deepEqual((await info.info('ABC-123')).addonQuantities, { facilities: 2 })
+  })
+
   it('throws LicenceNotFoundError on 404', async () => {
     const client = makeClient(404, { error: 'Licence not found' })
     await assert.rejects(() => client.verify('BAD'), LicenceNotFoundError)

@@ -86,6 +86,7 @@ export class LicenceVerifier {
       package: raw.package ?? null,
       addons: raw.addons ?? [],
       trials: mapTrials(raw.trials),
+      addonQuantities: mapQuantities(raw.addon_quantities),
     }
     this.setCache(cacheKey, result, soonestEnd(result.trials))
     return result
@@ -139,6 +140,7 @@ export class LicenceVerifier {
       package: raw.package ?? null,
       addons: raw.addons ?? [],
       trials: mapTrials(raw.trials),
+      addonQuantities: mapQuantities(raw.addon_quantities),
       domains: raw.domains.map(d => ({
         domain: d.domain,
         domainType: d.domain_type,
@@ -153,6 +155,18 @@ export class LicenceVerifier {
 /** Normalised: an older server omits `trials`, and `undefined` is not "none". */
 function mapTrials(raw: RawTrialGrant[] | undefined): TrialGrant[] {
   return (raw ?? []).map((t) => ({ addon: t.addon, endsAt: t.ends_at }))
+}
+
+/**
+ * Normalised: an older server omits `addon_quantities`. Only whole numbers of
+ * at least one are kept, so a consumer can multiply by what it reads.
+ */
+function mapQuantities(raw: Record<string, number> | undefined): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const [slug, q] of Object.entries(raw ?? {})) {
+    if (Number.isInteger(q) && q >= 1) out[slug] = q
+  }
+  return out
 }
 
 /** The earliest trial end as epoch ms, or undefined when there is none. */
