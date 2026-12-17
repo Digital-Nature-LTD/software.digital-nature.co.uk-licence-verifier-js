@@ -38,16 +38,20 @@ const info = await verifier.info('XXXX-XXXX-XXXX-XXXX')
 `verify` and `info` also say what the licence grants:
 
 ```ts
-const { package: pkg, addons, trials } = await verifier.verify(key)
+const { package: pkg, addons, trials, addonQuantities } = await verifier.verify(key)
 // pkg:    'club-platform'            — or null for an ordinary product
 // addons: ['club-platform-pitch-x-3'] — everything granted RIGHT NOW
 // trials: [{ addon: 'club-platform-pitch-x-3', endsAt: '2026-10-17T09:00:00.000Z' }]
+// addonQuantities: { 'club-platform-facility': 3 } — how many of each add-on sold by the unit
 ```
 
 - `addons` never includes a trial that has ended, so gating on `addons` alone
   already enforces a trial's end.
 - `trials` says which of `addons` are on a free trial and when each stops. Use it
   to show "N days left". `[]` when none, and from a server older than trials.
+- `addonQuantities` says how many of each add-on sold BY THE UNIT the licence
+  holds. Any add-on in `addons` that isn't listed is one. `{}` when none, and
+  from a server older than quantities.
 - A cached `verify`/`info` result is never kept past the soonest trial end.
 
 ## Options

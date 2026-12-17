@@ -42,6 +42,14 @@ export interface VerifyResult {
    * "N days left". An older server omits it, normalised to `[]`.
    */
   trials: TrialGrant[]
+  /**
+   * HOW MANY of each PER-UNIT add-on in `addons` the licence holds (sold by the
+   * unit, e.g. "per bookable facility"). `{}` when none is per-unit; an add-on
+   * in `addons` that isn't listed is one.
+   *
+   * Added with quantities. An older server omits it, normalised to `{}`.
+   */
+  addonQuantities: Record<string, number>
 }
 
 export interface ActivateResult {
@@ -93,6 +101,14 @@ export interface InfoResult {
    * "N days left". An older server omits it, normalised to `[]`.
    */
   trials: TrialGrant[]
+  /**
+   * HOW MANY of each PER-UNIT add-on in `addons` the licence holds (sold by the
+   * unit, e.g. "per bookable facility"). `{}` when none is per-unit; an add-on
+   * in `addons` that isn't listed is one.
+   *
+   * Added with quantities. An older server omits it, normalised to `{}`.
+   */
+  addonQuantities: Record<string, number>
 }
 
 export interface UpdateResult {
@@ -115,6 +131,8 @@ export interface RawVerifyResponse {
   addons?: string[]
   /** Optional: absent from servers older than free trials. */
   trials?: RawTrialGrant[]
+  /** Optional: absent from servers older than quantities. */
+  addon_quantities?: Record<string, number>
 }
 
 export interface RawTrialGrant {
@@ -160,4 +178,6 @@ export interface RawInfoResponse {
   addons?: string[]
   /** Optional: absent from servers older than free trials. */
   trials?: RawTrialGrant[]
+  /** Optional: absent from servers older than quantities. */
+  addon_quantities?: Record<string, number>
 }
